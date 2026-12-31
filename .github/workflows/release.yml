@@ -37,16 +37,20 @@ jobs:
           VERSION_NAME="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)"
           VERSION_CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -1)"
           export VERSION_NAME VERSION_CODE
-          ./scripts/build-local.sh
-          python3 scripts/check-apk.py "dist/etapurge-${VERSION_NAME}.apk"
+          SPLIT_ABI=arm64-v8a ./scripts/build-local.sh
+          SPLIT_ABI=x86_64 ./scripts/build-local.sh
+          python3 scripts/check-apk.py "dist/etapurge-${VERSION_NAME}-arm64-v8a.apk"
+          python3 scripts/check-apk.py "dist/etapurge-${VERSION_NAME}-x86_64.apk"
       - name: Collect artifacts
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           case "$VERSION" in v*|main|"") VERSION="dev";; esac
           mkdir -p out
-          APP=$(ls dist/etapurge-*.apk 2>/dev/null | grep -v -- '-unsigned' | head -1)
-          if [ -z "$APP" ]; then echo "没有找到已签名 APK"; ls -la dist; exit 1; fi
-          cp "$APP" "out/etapurge-${VERSION}.apk"
+          for ABI in arm64-v8a x86_64; do
+            APP=$(ls dist/etapurge-*-${ABI}.apk 2>/dev/null | grep -v -- '-unsigned' | head -1)
+            if [ -z "$APP" ]; then echo "没有找到已签名 ${ABI} APK"; ls -la dist; exit 1; fi
+            cp "$APP" "out/etapurge-${VERSION}-${ABI}.apk"
+          done
           ( cd out && sha256sum *.apk > SHA256SUMS )
           ls -la out
       - name: Extract release notes from CHANGELOG

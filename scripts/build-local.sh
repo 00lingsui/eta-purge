@@ -20,8 +20,11 @@ DIST="$ROOT/dist"
 VERSION_CODE="${VERSION_CODE:-28}"
 VERSION_NAME="${VERSION_NAME:-1.7.5}"
 NOLAUNCHER="${NOLAUNCHER:-0}"
+SPLIT_ABI="${SPLIT_ABI:-all}"
 
 if [ "$NOLAUNCHER" = "1" ]; then SUFFIX="-nolauncher"; else SUFFIX=""; fi
+if [ "$SPLIT_ABI" != "all" ]; then SUFFIX="-${SPLIT_ABI}${SUFFIX}"; fi
+export SPLIT_ABI
 mkdir -p "$WORK/gen" "$WORK/classes" "$WORK/dex" "$WORK/res" "$DIST"
 rm -rf "$WORK/gen" "$WORK/classes" "$WORK/dex" "$WORK/res"
 mkdir -p "$WORK/gen" "$WORK/classes" "$WORK/dex" "$WORK/res"
@@ -84,7 +87,11 @@ for name in ("module.prop", "java_init.list", "scope.list"):
     if not os.path.exists(path):
         continue
     extra.append((path, "META-INF/xposed/" + name, zipfile.ZIP_DEFLATED))
-for abi, src in (("arm64-v8a", "libdexkit-arm64.so"), ("x86_64", "libdexkit-x86_64.so")):
+split_abi = os.environ.get("SPLIT_ABI", "all")
+abi_map = [("arm64-v8a", "libdexkit-arm64.so"), ("x86_64", "libdexkit-x86_64.so")]
+if split_abi != "all":
+    abi_map = [pair for pair in abi_map if pair[0] == split_abi]
+for abi, src in abi_map:
     extra.append((os.path.join(root, "libs", src), "lib/%s/libdexkit.so" % abi, zipfile.ZIP_STORED))
 with zipfile.ZipFile(out, "a") as z:
     existing = set(z.namelist())
