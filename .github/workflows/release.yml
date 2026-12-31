@@ -25,7 +25,9 @@ jobs:
           "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
           echo "PATH=$SDK/build-tools/35.0.0:$PATH" >> "$GITHUB_ENV"
       - name: Fetch build libs
-        run: ./scripts/fetch-libs.sh
+        run: |
+          chmod +x scripts/fetch-libs.sh scripts/build-local.sh
+          ./scripts/fetch-libs.sh
       - name: Build (aapt2 + javac + d8, no AAR metadata check)
         run: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
