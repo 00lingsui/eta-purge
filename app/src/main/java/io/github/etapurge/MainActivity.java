@@ -34,12 +34,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#0f1218"));
-        window.setNavigationBarColor(Color.parseColor("#0f1218"));
+        window.setStatusBarColor(Color.parseColor("#f7f7f7"));
+        window.setNavigationBarColor(Color.parseColor("#f7f7f7"));
 
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0f1218"));
+        webView.setBackgroundColor(Color.parseColor("#f7f7f7"));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
