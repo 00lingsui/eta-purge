@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 自适应图标背景：MIUIX 主蓝（前景白色 glyph，圆角遮罩下呈蓝底白盾） -->
+    <color name="ic_launcher_background">#3482FF</color>
+</resources>
