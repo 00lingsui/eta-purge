@@ -36,7 +36,7 @@
 | `app/src/main/res/values/styles.xml` | 切换为浅色系统栏主题（`Theme.Material.Light.NoActionBar`，`#F7F7F7` 背景） |
 | `app/src/main/res/values-night/styles.xml` | 新增深色系统栏主题（`Theme.Material.NoActionBar`，`#000000` 背景，自动跟随系统） |
 | `app/src/main/java/io/github/etapurge/MainActivity.java` | 仅按系统 `UI_MODE_NIGHT_MASK` 动态设置状态栏、导航栏与 `WebView` 背景色（`#000000` / `#f7f7f7`），其余逻辑零改动 |
-| `app/src/main/res/**`（图标资源） | 重绘启动图标为浅灰底蓝盾牌+闪电镂空 glyph（#F7F7F7 / #3482FF）；新增自适应图标与 `monochrome` 单色层，Android 13+ 主题图标随壁纸动态取色 |
+| `app/src/main/res/**`（图标资源） | 重绘启动图标为深空底亮蓝盾牌+闪电镂空 glyph（#171C25 / #5B8CFF）；新增自适应图标与 `monochrome` 单色层，Android 13+ 主题图标随壁纸动态取色 |
 | `scripts/build-local.sh` | 新增 `SPLIT_ABI` 环境变量（支持 `arm64-v8a` / `x86_64` / `all`），按架构仅打包对应 `libdexkit.so` |
 | `.github/workflows/release.yml` | 改为依次构建并校验 `arm64-v8a` 与 `x86_64` 两个分架构 APK，补加 `chmod +x scripts/fetch-libs.sh`，修正 `x86_64` 包的 `lib/x86_64/libdexkit.so` 校验 |
 
@@ -66,7 +66,7 @@
 
 ## 四、分架构构建与发布
 
-当前 UI Fork Release：[`v1.8.2-ui`](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.2-ui)（含 `etapurge-1.8.2-ui-arm64-v8a.apk`、`etapurge-1.8.2-ui-x86_64.apk` 与 `SHA256SUMS`）。
+当前 UI Fork Release：[`v1.8.3-ui`](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.3-ui)（含 `etapurge-1.8.3-ui-arm64-v8a.apk`、`etapurge-1.8.3-ui-x86_64.apk` 与 `SHA256SUMS`）。
 
 ```bash
 # 本地分架构构建
@@ -75,7 +75,7 @@ SPLIT_ABI=x86_64 ./scripts/build-local.sh
 
 # 推送 main 后，在新版本上打标签并推送即可自动触发分架构发布（标签推送触发；注意 -R 显式指定 Fork 仓库，避免误指上游 dfkcj/eta-purge）
 git push origin main
-git tag v1.8.2-ui && git push origin v1.8.2-ui
+git tag v1.8.3-ui && git push origin v1.8.3-ui
 # 仅在需要手动重跑时使用：
-gh workflow run release.yml -R 00lingsui/eta-purge --ref v1.8.2-ui
+gh workflow run release.yml -R 00lingsui/eta-purge --ref v1.8.3-ui
 ```

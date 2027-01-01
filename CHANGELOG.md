@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.3（UI Fork：图标配色定稿深空亮蓝）
+
+### 启动图标
+- 配色由浅底蓝盾改为深空底（`#171C25`）+ 亮蓝盾牌（`#5B8CFF`），盾牌 + 闪电镂空 glyph 不变。
+- 自适应图标含 `monochrome` 单色层，Android 13+ 开启主题图标后随壁纸动态取色。
+
+### 版本
+- Fork 版本 `v1.8.3-ui`（versionCode 38），功能与上游 1.8.2 完全一致，仅 UI 与构建脚本差异。
+
 ## 1.8.2（Android 13 / libxposed API 100 兼容）
 
 - `module.prop`：`minApiVersion=100`、`targetApiVersion=100`（原 102），旧框架可加载本模块。

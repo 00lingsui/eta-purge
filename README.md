@@ -16,7 +16,7 @@
 
 - 模块包名：`io.github.etapurge`
 - 目标：Eta 4.0.2 / Eta Flat 4.7.2（Android 13+，libxposed API 100–102）
-- 当前版本：`1.8.2`（Fork UI 版：`v1.8.2-ui`）
+- 当前版本：`1.8.3`（Fork UI 版：`v1.8.3-ui`）
 - 上游作者：`dfkcj` · Fork 维护：`00lingsui`
 
 ## ⭐ 1.8.2 更新（Android 13 / API 100 兼容）
@@ -42,10 +42,10 @@
    - 统一修正按钮、胶囊、徽章、`未上报` 状态条、`发布页 ↗`、状态卡三列信息格（`.hero-meta>div`）及双列瓦片（`.tile`）的水平+垂直严格居中
    - 将原 Unicode `⟳` 替换为定制内联 SVG 刷新图标：MIUIX 细线圆弧 / MD3E 粗弧实心箭头（按压形变 + 仅旋转内部 SVG）
 4. **全新启动图标 + Material You 动态取色**
-   - 浅灰底蓝盾牌 + 闪电镂空 glyph（#F7F7F7 / #3482FF）；自适应图标带 `monochrome` 单色层，Android 13+ 开启主题图标后随壁纸动态取色
+   - 深空底亮蓝盾牌 + 闪电镂空 glyph（#171C25 / #5B8CFF）；自适应图标带 `monochrome` 单色层，Android 13+ 开启主题图标后随壁纸动态取色
 5. **分架构构建与 Release 发布**
    - [`scripts/build-local.sh`](scripts/build-local.sh) 与 [`.github/workflows/release.yml`](.github/workflows/release.yml) 支持按 `arm64-v8a` / `x86_64` 拆分打包并生成 `SHA256SUMS`
-   - 最新下载：[v1.8.2-ui Release](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.2-ui)（`etapurge-1.8.2-ui-arm64-v8a.apk` / `etapurge-1.8.2-ui-x86_64.apk`）
+   - 最新下载：[v1.8.3-ui Release](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.3-ui)（`etapurge-1.8.3-ui-arm64-v8a.apk` / `etapurge-1.8.3-ui-x86_64.apk`）
 
 ### 使用的 Skill
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 自适应图标背景：MIUIX 浅灰画布（前景蓝色 glyph，圆角遮罩下呈浅底蓝盾） -->
-    <color name="ic_launcher_background">#F7F7F7</color>
+    <!-- 自适应图标背景：深空底（前景亮蓝 glyph，圆角遮罩下呈深空亮蓝盾） -->
+    <color name="ic_launcher_background">#171C25</color>
 </resources>

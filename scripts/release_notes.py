@@ -6,6 +6,7 @@ import sys
 
 def main():
     want = (sys.argv[1] if len(sys.argv) > 1 else "").lstrip("v")
+    want = want.split("-")[0]
     try:
         text = open("CHANGELOG.md", encoding="utf-8").read()
     except Exception:
