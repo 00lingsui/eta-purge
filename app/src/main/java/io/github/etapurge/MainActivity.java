@@ -34,12 +34,16 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#f7f7f7"));
-        window.setNavigationBarColor(Color.parseColor("#f7f7f7"));
+        boolean isDark = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int barColor = Color.parseColor(isDark ? "#000000" : "#f7f7f7");
+        window.setStatusBarColor(barColor);
+        window.setNavigationBarColor(barColor);
 
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#f7f7f7"));
+        webView.setBackgroundColor(barColor);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
