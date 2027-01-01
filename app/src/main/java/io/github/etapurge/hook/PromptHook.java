@@ -28,37 +28,39 @@ public final class PromptHook {
     private static final AtomicBoolean ATOMIC_STR_PATCH = new AtomicBoolean(false);
 
     public static XposedInterface.HookHandle install(XposedModule module, Method target) {
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.prompt.messages")
-                .intercept(chain -> {
-                    Object result = chain.proceed();
-                    try {
-                        return transform(result, chain);
-                    } catch (Throwable t) {
-                        HookRuntime.log(Log.WARN, "prompt transform failed", t);
-                        return result;
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.prompt.messages",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                        Object result = chain.proceed();
+                        try {
+                            return transform(result, chain);
+                        } catch (Throwable t) {
+                            HookRuntime.log(Log.WARN, "prompt transform failed", t);
+                            return result;
+                        }
                     }
-                });
+                }));
     }
 
     /** 文本构建器兜底：目标方法返回系统提示词字符串（eta-flat 4.7.x）。 */
     public static XposedInterface.HookHandle installString(XposedModule module, Method target) {
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.prompt.string")
-                .intercept(chain -> {
-                    Object result = chain.proceed();
-                    if (!(result instanceof String)) return result;
-                    try {
-                        return transformString((String) result);
-                    } catch (Throwable t) {
-                        HookRuntime.log(Log.WARN, "prompt string transform failed", t);
-                        return result;
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.prompt.string",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                        Object result = chain.proceed();
+                        if (!(result instanceof String)) return result;
+                        try {
+                            return transformString((String) result);
+                        } catch (Throwable t) {
+                            HookRuntime.log(Log.WARN, "prompt string transform failed", t);
+                            return result;
+                        }
                     }
-                });
+                }));
     }
 
     /** 在提示词文本上执行清洗补丁并追加注入块。 */

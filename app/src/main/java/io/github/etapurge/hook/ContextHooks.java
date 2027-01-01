@@ -26,22 +26,23 @@ public final class ContextHooks {
     private static void installApplicationCreate(XposedModule module) {
         try {
             Method onCreate = Application.class.getDeclaredMethod("onCreate");
-            module.hook(onCreate)
-                    .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .setId("etapurge.context.app-create")
-                    .intercept(chain -> {
-                        Object result = chain.proceed();
-                        try {
-                            Object self = chain.getThisObject();
-                            if (self instanceof Context) {
-                                HookRuntime.adoptContext((Context) self, "application-onCreate");
+            HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                    module, onCreate, "etapurge.context.app-create",
+                    new XposedInterface.Hooker() {
+                        @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                            Object result = chain.proceed();
+                            try {
+                                Object self = chain.getThisObject();
+                                if (self instanceof Context) {
+                                    HookRuntime.adoptContext((Context) self, "application-onCreate");
+                                }
+                            } catch (Throwable t) {
+                                HookRuntime.log(Log.WARN, "context adopt (onCreate) failed", t);
                             }
-                        } catch (Throwable t) {
-                            HookRuntime.log(Log.WARN, "context adopt (onCreate) failed", t);
+                            return result;
                         }
-                        return result;
-                    });
+                    }));
             HookRuntime.recordHook("context.app-create", "core", "Application.onCreate 上下文捕获",
                     HookRuntime.STATE_INSTALLED, null);
         } catch (Throwable t) {
@@ -53,22 +54,23 @@ public final class ContextHooks {
     private static void installApplicationAttach(XposedModule module) {
         try {
             Method attach = Application.class.getDeclaredMethod("attach", Context.class);
-            module.hook(attach)
-                    .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .setId("etapurge.context.app-attach")
-                    .intercept(chain -> {
-                        Object result = chain.proceed();
-                        try {
-                            Object self = chain.getThisObject();
-                            if (self instanceof Context) {
-                                HookRuntime.adoptContext((Context) self, "application-attach");
+            HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                    module, attach, "etapurge.context.app-attach",
+                    new XposedInterface.Hooker() {
+                        @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                            Object result = chain.proceed();
+                            try {
+                                Object self = chain.getThisObject();
+                                if (self instanceof Context) {
+                                    HookRuntime.adoptContext((Context) self, "application-attach");
+                                }
+                            } catch (Throwable t) {
+                                HookRuntime.log(Log.WARN, "context adopt (attach) failed", t);
                             }
-                        } catch (Throwable t) {
-                            HookRuntime.log(Log.WARN, "context adopt (attach) failed", t);
+                            return result;
                         }
-                        return result;
-                    });
+                    }));
             HookRuntime.recordHook("context.app-attach", "core", "Application.attach 上下文捕获",
                     HookRuntime.STATE_INSTALLED, null);
         } catch (Throwable t) {
@@ -80,23 +82,24 @@ public final class ContextHooks {
     private static void installActivityResume(XposedModule module) {
         try {
             Method onResume = Activity.class.getDeclaredMethod("onResume");
-            module.hook(onResume)
-                    .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                    .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                    .setId("etapurge.context.activity-resume")
-                    .intercept(chain -> {
-                        Object result = chain.proceed();
-                        try {
-                            Object self = chain.getThisObject();
-                            if (self instanceof Context) {
-                                HookContextOnce.ADOPTED.compareAndSet(false, true);
-                                HookRuntime.adoptContext((Context) self, "activity-resume");
+            HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                    module, onResume, "etapurge.context.activity-resume",
+                    new XposedInterface.Hooker() {
+                        @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                            Object result = chain.proceed();
+                            try {
+                                Object self = chain.getThisObject();
+                                if (self instanceof Context) {
+                                    HookContextOnce.ADOPTED.compareAndSet(false, true);
+                                    HookRuntime.adoptContext((Context) self, "activity-resume");
+                                }
+                            } catch (Throwable t) {
+                                HookRuntime.log(Log.WARN, "context adopt (resume) failed", t);
                             }
-                        } catch (Throwable t) {
-                            HookRuntime.log(Log.WARN, "context adopt (resume) failed", t);
+                            return result;
                         }
-                        return result;
-                    });
+                    }));
             HookRuntime.recordHook("context.activity-resume", "core", "Activity.onResume 上下文捕获",
                     HookRuntime.STATE_INSTALLED, null);
         } catch (Throwable t) {

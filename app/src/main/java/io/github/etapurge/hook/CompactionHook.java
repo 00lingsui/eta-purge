@@ -19,20 +19,21 @@ public final class CompactionHook {
     private CompactionHook() {}
 
     public static XposedInterface.HookHandle install(XposedModule module, Method target) {
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.compaction.compact")
-                .intercept(chain -> {
-                    try {
-                        return chain.proceed();
-                    } catch (Exception failure) {
-                        if (!shouldGuard(failure)) throw failure;
-                        HookRuntime.log(Log.WARN, "compaction guarded: "
-                                + failure.getClass().getSimpleName(), null);
-                        return null; // void 方法：吞掉失败，上下文保持原样
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.compaction.compact",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                        try {
+                            return chain.proceed();
+                        } catch (Exception failure) {
+                            if (!shouldGuard(failure)) throw failure;
+                            HookRuntime.log(Log.WARN, "compaction guarded: "
+                                    + failure.getClass().getSimpleName(), null);
+                            return null; // void 方法：吞掉失败，上下文保持原样
+                        }
                     }
-                });
+                }));
     }
 
     private static boolean shouldGuard(Throwable failure) {

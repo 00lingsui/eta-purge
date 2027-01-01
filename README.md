@@ -15,11 +15,17 @@
 给 Eta 注入破甲提示词与 56 项文本清洗规则，并提供拒绝重试、压缩兜底、内置状态页与自更新。
 
 - 模块包名：`io.github.etapurge`
-- 目标：Eta 4.0.2 / Eta Flat 4.7.2（Android 14+，libxposed API 102）
-- 当前版本：`1.8.1`
+- 目标：Eta 4.0.2 / Eta Flat 4.7.2（Android 13+，libxposed API 100–102）
+- 当前版本：`1.8.2`
 - 作者：`dfkcj`
 
-## ⭐ 1.8.1 更新（重要更新，请务必更新）
+## ⭐ 1.8.2 更新（Android 13 / API 100 兼容）
+
+- `minApiVersion`/`targetApiVersion` 降到 100，`minSdk` 降到 33，Android 13 可直接安装。
+- 新增 `HookBuilderCompat`：API 102 走 HookBuilder，API 100 及以下走旧式 `hook(Executable, Hooker)`，
+  同一份 dex 兼容两种框架。
+
+## 1.8.1 更新（二改版适配 + 上游规则同步）
 
 - **新增 Eta Flat 支持**：作用域同时支持 `io.github.mangi.eta` 与 `io.github.mangi.eta.coexist`，
   两个应用可同时安装、在状态页切换查看；提示词 / 重试 / 压缩 / 权限四个注入点在 Eta Flat 上实测全部命中。

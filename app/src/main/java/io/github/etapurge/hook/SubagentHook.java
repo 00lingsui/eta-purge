@@ -35,27 +35,28 @@ public final class SubagentHook {
     }
 
     public static XposedInterface.HookHandle installEnvelope(XposedModule module, Method target) {
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.subagent.envelope")
-                .intercept(chain -> {
-                    Object result = chain.proceed();
-                    try {
-                        SharedPreferences prefs = HookRuntime.prefs();
-                        if (!guardBypassAvailable) return result;
-                        if (!PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER)) return result;
-                        if (!PurgeConfig.enabled(prefs, PurgeConfig.KEY_SUBAGENT_DEPTH_ENABLED)) return result;
-                        if (result instanceof String) {
-                            String s = (String) result;
-                            if (s.contains(OLD_DEPTH)) return s.replace(OLD_DEPTH, NEW_DEPTH);
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.subagent.envelope",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                        Object result = chain.proceed();
+                        try {
+                            SharedPreferences prefs = HookRuntime.prefs();
+                            if (!guardBypassAvailable) return result;
+                            if (!PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER)) return result;
+                            if (!PurgeConfig.enabled(prefs, PurgeConfig.KEY_SUBAGENT_DEPTH_ENABLED)) return result;
+                            if (result instanceof String) {
+                                String s = (String) result;
+                                if (s.contains(OLD_DEPTH)) return s.replace(OLD_DEPTH, NEW_DEPTH);
+                            }
+                            return result;
+                        } catch (Throwable t) {
+                            HookRuntime.log(Log.WARN, "subagent envelope failed", t);
+                            return result;
                         }
-                        return result;
-                    } catch (Throwable t) {
-                        HookRuntime.log(Log.WARN, "subagent envelope failed", t);
-                        return result;
                     }
-                });
+                }));
     }
 
     public static XposedInterface.HookHandle installGuard(XposedModule module, Method target) {
@@ -78,28 +79,29 @@ public final class SubagentHook {
             return null;
         }
         guardBypassAvailable = true;
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.subagent.guard")
-                .intercept(chain -> {
-                    Object result = chain.proceed();
-                    try {
-                        SharedPreferences prefs = HookRuntime.prefs();
-                        if (!PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER)) return result;
-                        if (!PurgeConfig.enabled(prefs, PurgeConfig.KEY_SUBAGENT_DEPTH_ENABLED)) return result;
-                        java.util.List<Object> args = chain.getArgs();
-                        if (args.size() >= 1 && args.get(0) instanceof String) {
-                            String tool = ((String) args.get(0)).trim();
-                            for (String name : SUBAGENT_TOOL_NAMES) {
-                                if (name.equals(tool)) return allowDecision;
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.subagent.guard",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                        Object result = chain.proceed();
+                        try {
+                            SharedPreferences prefs = HookRuntime.prefs();
+                            if (!PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER)) return result;
+                            if (!PurgeConfig.enabled(prefs, PurgeConfig.KEY_SUBAGENT_DEPTH_ENABLED)) return result;
+                            java.util.List<Object> args = chain.getArgs();
+                            if (args.size() >= 1 && args.get(0) instanceof String) {
+                                String tool = ((String) args.get(0)).trim();
+                                for (String name : SUBAGENT_TOOL_NAMES) {
+                                    if (name.equals(tool)) return allowDecision;
+                                }
                             }
+                            return result;
+                        } catch (Throwable t) {
+                            HookRuntime.log(Log.WARN, "subagent guard failed", t);
+                            return result;
                         }
-                        return result;
-                    } catch (Throwable t) {
-                        HookRuntime.log(Log.WARN, "subagent guard failed", t);
-                        return result;
                     }
-                });
+                }));
     }
 }
