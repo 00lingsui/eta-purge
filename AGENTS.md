@@ -36,7 +36,7 @@
 | `app/src/main/res/values/styles.xml` | 切换为浅色系统栏主题（`Theme.Material.Light.NoActionBar`，`#F7F7F7` 背景） |
 | `app/src/main/res/values-night/styles.xml` | 新增深色系统栏主题（`Theme.Material.NoActionBar`，`#000000` 背景，自动跟随系统） |
 | `app/src/main/java/io/github/etapurge/MainActivity.java` | 仅按系统 `UI_MODE_NIGHT_MASK` 动态设置状态栏、导航栏与 `WebView` 背景色（`#000000` / `#f7f7f7`），其余逻辑零改动 |
-| `app/src/main/res/**`（图标资源） | 重绘启动图标为蓝底白盾牌+闪电镂空 glyph；新增自适应图标与 `monochrome` 单色层，Android 13+ 主题图标随壁纸动态取色 |
+| `app/src/main/res/**`（图标资源） | 重绘启动图标为浅灰底蓝盾牌+闪电镂空 glyph（#F7F7F7 / #3482FF）；新增自适应图标与 `monochrome` 单色层，Android 13+ 主题图标随壁纸动态取色 |
 | `scripts/build-local.sh` | 新增 `SPLIT_ABI` 环境变量（支持 `arm64-v8a` / `x86_64` / `all`），按架构仅打包对应 `libdexkit.so` |
 | `.github/workflows/release.yml` | 改为依次构建并校验 `arm64-v8a` 与 `x86_64` 两个分架构 APK，补加 `chmod +x scripts/fetch-libs.sh`，修正 `x86_64` 包的 `lib/x86_64/libdexkit.so` 校验 |
 
