@@ -16,10 +16,40 @@
 
 - 模块包名：`io.github.etapurge`
 - 目标：Eta 4.0.2 / Eta Flat 4.7.2（Android 14+，libxposed API 102）
-- 当前版本：`1.8.1`
-- 作者：`dfkcj`
+- 当前版本：`1.8.1`（Fork UI 版：`v1.8.1-ui`）
+- 上游作者：`dfkcj` · Fork 维护：`00lingsui`
 
-## ⭐ 1.8.1 更新（重要更新，请务必更新）
+## 🎨 Fork 改动说明（仅改 UI，功能零改动）
+
+> 协作 Agent 请先阅读根目录 [`AGENTS.md`](AGENTS.md)。本 Fork **严格禁止修改任何 Hook / Bridge / 配置 / 备份 / 更新等功能代码**，仅允许维护 UI 与分架构构建脚本。
+
+相比上游 [`dfkcj/eta-purge`](https://github.com/dfkcj/eta-purge)（基线 `eb26601`），本 Fork 仅改动以下内容：
+
+1. **MIUIX + MD3 Expressive 双主题切换**（[`app/src/main/assets/webui/index.html`](app/src/main/assets/webui/index.html)）
+   - 默认 **MIUIX / HyperOS**（`#F7F7F7` 画布、纯白无描边 `16px` 卡片、`12px` 光学内圆角、`#3482FF` 主蓝）
+   - 可切换 **MD3 Expressive（MD3E）**（`#FEF7FF` → `#F7F2FA` `28px` 卡片 → `#ECE6F0` `16px` 控件、`#6750A4` primary、按钮按压 `CornerFull → 12px` 形变与 Expressive Fast Spatial 弹簧曲线）
+   - 顶栏右上角 `MIUIX / MD3E` 胶囊切换，偏好保存于 `localStorage`
+2. **双风格自动深色模式适配**
+   - WebUI 通过 `<meta name="color-scheme" content="light dark">` 与 `@media (prefers-color-scheme: dark)` 自动跟随系统：MIUIX 纯黑 `#000000` / MD3E `#141218`
+   - 原生侧新增 [`values-night/styles.xml`](app/src/main/res/values-night/styles.xml) 并仅在 [`MainActivity.java`](app/src/main/java/io/github/etapurge/MainActivity.java) 动态同步状态栏/导航栏/`WebView` 背景色
+3. **居中对齐与双风格 SVG 刷新图标**
+   - 统一修正按钮、胶囊、徽章、`未上报` 状态条、`发布页 ↗`、状态卡三列信息格（`.hero-meta>div`）及双列瓦片（`.tile`）的水平+垂直严格居中
+   - 将原 Unicode `⟳` 替换为定制内联 SVG 刷新图标：MIUIX 细线圆弧 / MD3E 粗弧实心箭头（按压形变 + 仅旋转内部 SVG）
+4. **分架构构建与 Release 发布**
+   - [`scripts/build-local.sh`](scripts/build-local.sh) 与 [`.github/workflows/release.yml`](.github/workflows/release.yml) 支持按 `arm64-v8a` / `x86_64` 拆分打包并生成 `SHA256SUMS`
+   - 最新下载：[v1.8.1-ui Release](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.1-ui)（`etapurge-1.8.1-ui-arm64-v8a.apk` / `etapurge-1.8.1-ui-x86_64.apk`）
+
+### 使用的 Skill
+
+UI 规范来自私人仓库 [`00lingsui/myagentskill`](https://github.com/00lingsui/myagentskill)（包含 `miuix`、`m3-expressive`、`material-expressive`）：
+
+```sh
+gh repo clone 00lingsui/myagentskill -- --depth 1
+```
+
+---
+
+## ⭐ 1.8.1 更新（上游说明）
 
 - **新增 Eta Flat 支持**：作用域同时支持 `io.github.mangi.eta` 与 `io.github.mangi.eta.coexist`，
   两个应用可同时安装、在状态页切换查看；提示词 / 重试 / 压缩 / 权限四个注入点在 Eta Flat 上实测全部命中。
