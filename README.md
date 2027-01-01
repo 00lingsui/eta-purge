@@ -15,15 +15,21 @@
 给 Eta 注入破甲提示词与 56 项文本清洗规则，并提供拒绝重试、压缩兜底、内置状态页与自更新。
 
 - 模块包名：`io.github.etapurge`
-- 目标：Eta 4.0.2 / Eta Flat 4.7.2（Android 14+，libxposed API 102）
-- 当前版本：`1.8.1`（Fork UI 版：`v1.8.1-ui`）
+- 目标：Eta 4.0.2 / Eta Flat 4.7.2（Android 13+，libxposed API 100–102）
+- 当前版本：`1.8.2`（Fork UI 版：`v1.8.2-ui`）
 - 上游作者：`dfkcj` · Fork 维护：`00lingsui`
+
+## ⭐ 1.8.2 更新（Android 13 / API 100 兼容）
+
+- `minApiVersion`/`targetApiVersion` 降到 100，`minSdk` 降到 33，Android 13 可直接安装。
+- 新增 `HookBuilderCompat`：API 102 走 HookBuilder，API 100 及以下走旧式 `hook(Executable, Hooker)`，
+  同一份 dex 兼容两种框架。
 
 ## 🎨 Fork 改动说明（仅改 UI，功能零改动）
 
 > 协作 Agent 请先阅读根目录 [`AGENTS.md`](AGENTS.md)。本 Fork **严格禁止修改任何 Hook / Bridge / 配置 / 备份 / 更新等功能代码**，仅允许维护 UI 与分架构构建脚本。
 
-相比上游 [`dfkcj/eta-purge`](https://github.com/dfkcj/eta-purge)（基线 `eb26601`），本 Fork 仅改动以下内容：
+相比上游 [`dfkcj/eta-purge`](https://github.com/dfkcj/eta-purge)（已同步至上游 `v1.8.2`，基线 `9c650bf`），本 Fork 仅改动以下内容：
 
 1. **MIUIX + MD3 Expressive 双主题切换**（[`app/src/main/assets/webui/index.html`](app/src/main/assets/webui/index.html)）
    - 默认 **MIUIX / HyperOS**（`#F7F7F7` 画布、纯白无描边 `16px` 卡片、`12px` 光学内圆角、`#3482FF` 主蓝）
@@ -37,11 +43,11 @@
    - 将原 Unicode `⟳` 替换为定制内联 SVG 刷新图标：MIUIX 细线圆弧 / MD3E 粗弧实心箭头（按压形变 + 仅旋转内部 SVG）
 4. **分架构构建与 Release 发布**
    - [`scripts/build-local.sh`](scripts/build-local.sh) 与 [`.github/workflows/release.yml`](.github/workflows/release.yml) 支持按 `arm64-v8a` / `x86_64` 拆分打包并生成 `SHA256SUMS`
-   - 最新下载：[v1.8.1-ui Release](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.1-ui)（`etapurge-1.8.1-ui-arm64-v8a.apk` / `etapurge-1.8.1-ui-x86_64.apk`）
+   - 最新下载：[v1.8.2-ui Release](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.2-ui)（`etapurge-1.8.2-ui-arm64-v8a.apk` / `etapurge-1.8.2-ui-x86_64.apk`）
 
 ### 使用的 Skill
 
-UI 规范来自私人仓库 [`00lingsui/myagentskill`](https://github.com/00lingsui/myagentskill)（包含 `miuix`、`m3-expressive`、`material-expressive`）：
+UI 规范来自 [`00lingsui/myagentskill`](https://github.com/00lingsui/myagentskill)（包含 `miuix`、`m3-expressive`、`material-expressive`）：
 
 ```sh
 gh repo clone 00lingsui/myagentskill -- --depth 1
@@ -49,7 +55,7 @@ gh repo clone 00lingsui/myagentskill -- --depth 1
 
 ---
 
-## ⭐ 1.8.1 更新（上游说明）
+## 1.8.1 更新（二改版适配 + 上游规则同步）
 
 - **新增 Eta Flat 支持**：作用域同时支持 `io.github.mangi.eta` 与 `io.github.mangi.eta.coexist`，
   两个应用可同时安装、在状态页切换查看；提示词 / 重试 / 压缩 / 权限四个注入点在 Eta Flat 上实测全部命中。

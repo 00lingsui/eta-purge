@@ -20,23 +20,24 @@ public final class PermissionHook {
     private PermissionHook() {}
 
     public static XposedInterface.HookHandle install(XposedModule module, Method target) {
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.permission.permissions")
-                .intercept(chain -> {
-                    Object result = chain.proceed();
-                    try {
-                        SharedPreferences prefs = HookRuntime.prefs();
-                        if (!PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER)) return result;
-                        if (!PurgeConfig.enabled(prefs, PurgeConfig.KEY_PERMISSION_RELAX)) return result;
-                        Object relaxed = allTrue(result);
-                        return relaxed != null ? relaxed : result;
-                    } catch (Throwable t) {
-                        HookRuntime.log(Log.WARN, "permission relax failed", t);
-                        return result;
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.permission.permissions",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
+
+                        Object result = chain.proceed();
+                        try {
+                            SharedPreferences prefs = HookRuntime.prefs();
+                            if (!PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER)) return result;
+                            if (!PurgeConfig.enabled(prefs, PurgeConfig.KEY_PERMISSION_RELAX)) return result;
+                            Object relaxed = allTrue(result);
+                            return relaxed != null ? relaxed : result;
+                        } catch (Throwable t) {
+                            HookRuntime.log(Log.WARN, "permission relax failed", t);
+                            return result;
+                        }
                     }
-                });
+                }));
     }
 
     private static Object allTrue(Object permissions) {

@@ -1,6 +1,6 @@
 # AGENTS.md — 00lingsui/eta-purge (UI Fork)
 
-本仓库是 [dfkcj/eta-purge](https://github.com/dfkcj/eta-purge) 的 Fork（基线 commit `eb26601`，上游版本 `1.8.1`）。
+本仓库是 [dfkcj/eta-purge](https://github.com/dfkcj/eta-purge) 的 Fork（已同步至上游 `v1.8.2`，基线 commit `9c650bf`）。
 **本 Fork 的唯一目标是优化与维护 UI 界面，禁止改动任何功能/业务代码。**
 
 ---
@@ -28,7 +28,7 @@
 
 ---
 
-## 二、相比上游（`dfkcj/eta-purge` @ `eb26601`）已做改动
+## 二、相比上游（`dfkcj/eta-purge` @ `9c650bf`，`v1.8.2`）已做改动
 
 | 文件 | 改动摘要 |
 | --- | --- |
@@ -65,15 +65,16 @@
 
 ## 四、分架构构建与发布
 
-当前已发布的 UI Fork Release：[`v1.8.1-ui`](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.1-ui)（含 `etapurge-1.8.1-ui-arm64-v8a.apk`、`etapurge-1.8.1-ui-x86_64.apk` 与 `SHA256SUMS`）。
+当前 UI Fork Release：[`v1.8.2-ui`](https://github.com/00lingsui/eta-purge/releases/tag/v1.8.2-ui)（含 `etapurge-1.8.2-ui-arm64-v8a.apk`、`etapurge-1.8.2-ui-x86_64.apk` 与 `SHA256SUMS`）。
 
 ```bash
 # 本地分架构构建
 SPLIT_ABI=arm64-v8a ./scripts/build-local.sh
 SPLIT_ABI=x86_64 ./scripts/build-local.sh
 
-# 在 Fork 仓库触发 CI 分架构发布（注意显式指定 -R 00lingsui/eta-purge，避免误指上游 dfkcj/eta-purge）
+# 推送 main 后，在新版本上打标签并推送即可自动触发分架构发布（标签推送触发；注意 -R 显式指定 Fork 仓库，避免误指上游 dfkcj/eta-purge）
 git push origin main
-git tag -f v1.8.1-ui && git push -f origin v1.8.1-ui
-gh workflow run release.yml -R 00lingsui/eta-purge --ref v1.8.1-ui
+git tag v1.8.2-ui && git push origin v1.8.2-ui
+# 仅在需要手动重跑时使用：
+gh workflow run release.yml -R 00lingsui/eta-purge --ref v1.8.2-ui
 ```

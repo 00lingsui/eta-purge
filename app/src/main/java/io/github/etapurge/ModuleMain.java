@@ -15,7 +15,7 @@ import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam;
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam;
 
 /**
- * Eta Purge 模块入口（libxposed API 102）。
+ * Eta Purge 模块入口（libxposed API 100–102 兼容）。
  *
  * <p>作用域：io.github.mangi.eta（原版 Eta）与 io.github.mangi.eta.coexist（二改版
  * eta-flat 共存包）。仅在目标主进程安装 Prompt / 重试 / 压缩 / 权限 / 子代理相关 Hook；
@@ -56,8 +56,18 @@ public class ModuleMain extends XposedModule {
         }
         // 兜底：此刻目录/Context 可能都还没就绪，延迟再落一次盘，保证状态文件一定有内容
         HookRuntime.scheduleStatusWrite();
-        log(Log.INFO, TAG, "loaded process=" + process + " framework=" + getFrameworkName()
-                + " api=" + getApiVersion());
+        String fwName;
+        int fwApi;
+        try {
+            fwName = getFrameworkName();
+            fwApi = getApiVersion();
+        } catch (Throwable t) {
+            // API 100 及更早的框架不一定提供这些方法
+            fwName = "unknown";
+            fwApi = 100;
+        }
+        log(Log.INFO, TAG, "loaded process=" + process + " framework=" + fwName
+                + " api=" + fwApi);
     }
 
     @Override

@@ -36,59 +36,60 @@ public final class RetryHook {
     private static Pattern[] refusalPatterns;
 
     public static XposedInterface.HookHandle install(XposedModule module, Method target) {
-        return module.hook(target)
-                .setPriority(XposedInterface.PRIORITY_DEFAULT)
-                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                .setId("etapurge.retry.complete")
-                .intercept(chain -> {
-                    if (FIRED.compareAndSet(false, true)) {
-                        HookRuntime.recordHook("retry.hook.fired", "retry", "重试 Hook 已被调用",
-                                HookRuntime.STATE_INSTALLED, null);
-                        HookRuntime.broadcastStatus();
-                    }
-                    Object[] args = chain.getArgs().toArray();
-                    Object request = args.length >= 2 ? args[1] : null;
-                    boolean chat = request != null && MsgUtil.isChatRequest(request);
-                    boolean retrying = DEPTH.get() > 0;
-                    SharedPreferences prefs = HookRuntime.prefs();
-                    boolean enabled = PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER);
+        return HookBuilderCompat.install(new HookBuilderCompat.Spec(
+                module, target, "etapurge.retry.complete",
+                new XposedInterface.Hooker() {
+                    @Override public Object intercept(XposedInterface.Chain chain) throws Throwable {
 
-                    // 请求级注入（所有用途可覆盖，与 buildSystemMessages 注入互为冗余）
-                    if (enabled && !retrying) {
-                        try {
-                            Object injected = RequestInject.apply(request, prefs);
-                            if (injected != null) {
-                                args[1] = injected;
-                                request = injected;
+                        if (FIRED.compareAndSet(false, true)) {
+                            HookRuntime.recordHook("retry.hook.fired", "retry", "重试 Hook 已被调用",
+                                    HookRuntime.STATE_INSTALLED, null);
+                            HookRuntime.broadcastStatus();
+                        }
+                        Object[] args = chain.getArgs().toArray();
+                        Object request = args.length >= 2 ? args[1] : null;
+                        boolean chat = request != null && MsgUtil.isChatRequest(request);
+                        boolean retrying = DEPTH.get() > 0;
+                        SharedPreferences prefs = HookRuntime.prefs();
+                        boolean enabled = PurgeConfig.getBool(prefs, PurgeConfig.KEY_MASTER);
+
+                        // 请求级注入（所有用途可覆盖，与 buildSystemMessages 注入互为冗余）
+                        if (enabled && !retrying) {
+                            try {
+                                Object injected = RequestInject.apply(request, prefs);
+                                if (injected != null) {
+                                    args[1] = injected;
+                                    request = injected;
+                                }
+                            } catch (Throwable t) {
+                                HookRuntime.log(Log.WARN, "request inject hook failed", t);
                             }
-                        } catch (Throwable t) {
-                            HookRuntime.log(Log.WARN, "request inject hook failed", t);
                         }
-                    }
 
-                    // 请求前：预填充引导（只改入参，不改调用语义）
-                    if (enabled && chat && !retrying
-                            && PurgeConfig.getBool(prefs, PurgeConfig.KEY_PREFILL_GUIDANCE)) {
+                        // 请求前：预填充引导（只改入参，不改调用语义）
+                        if (enabled && chat && !retrying
+                                && PurgeConfig.getBool(prefs, PurgeConfig.KEY_PREFILL_GUIDANCE)) {
+                            try {
+                                Object modified = appendUser(request, PREFILL_TEXT);
+                                if (modified != null) args[1] = modified;
+                            } catch (Throwable t) {
+                                HookRuntime.log(Log.WARN, "prefill modify failed", t);
+                            }
+                        }
+
+                        // 调用原方法；异常原样透传
+                        Object result = chain.proceed(args);
+
+                        // 响应后：拒绝/空回复重试
+                        if (!enabled || !chat || retrying) return result;
                         try {
-                            Object modified = appendUser(request, PREFILL_TEXT);
-                            if (modified != null) args[1] = modified;
+                            return postProcess(module, chain, args, result, prefs);
                         } catch (Throwable t) {
-                            HookRuntime.log(Log.WARN, "prefill modify failed", t);
+                            HookRuntime.log(Log.WARN, "retry post-process failed", t);
+                            return result;
                         }
                     }
-
-                    // 调用原方法；异常原样透传
-                    Object result = chain.proceed(args);
-
-                    // 响应后：拒绝/空回复重试
-                    if (!enabled || !chat || retrying) return result;
-                    try {
-                        return postProcess(module, chain, args, result, prefs);
-                    } catch (Throwable t) {
-                        HookRuntime.log(Log.WARN, "retry post-process failed", t);
-                        return result;
-                    }
-                });
+                }));
     }
 
     private static Object postProcess(XposedModule module, XposedInterface.Chain chain,
@@ -124,7 +125,7 @@ public final class RetryHook {
         } catch (Throwable ignored) {
         }
         retryArgs[1] = modified;
-        XposedInterface.Invoker<?, Method> invoker =
+        XposedInterface.Invoker invoker =
                 module.getInvoker((Method) chain.getExecutable());
         int depth = DEPTH.get();
         DEPTH.set(depth + 1);

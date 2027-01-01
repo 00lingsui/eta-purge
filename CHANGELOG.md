@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.2（Android 13 / libxposed API 100 兼容）
+
+- `module.prop`：`minApiVersion=100`、`targetApiVersion=100`（原 102），旧框架可加载本模块。
+- `minSdk` 34 → 33，Android 13 可安装。
+- 新增 `hook/HookBuilderCompat.java`：按框架 API 版本分派，API≥101 走原 `hook(...).setPriority/setExceptionMode/setId/intercept` 流式链，
+  API 100 及以下反射调用旧式 `hook(Executable, Hooker)`；旧框架 hook 返回 void 时用 `LegacyHandle` 占位。
+- 10 处 Hook 安装点（Prompt×2、Retry、Compaction、Permission、Subagent×2、Context×3）统一改为 `HookBuilderCompat.Spec`。
+- `RetryHook` 的 `Invoker` 泛型改为裸类型，兼容 API100 定义。
+- `ModuleMain` 对 `getFrameworkName()`/`getApiVersion()` 加 try/catch 兜底。
+- 构建脚本 `scripts/build-local.sh` 默认版本同步为 1.8.2 / 37，`check-apk.py` 版本校验同步为 API100。
+
 ## 1.8.1（二改版适配 + 上游规则同步）
 
 > 适配二改项目 [eta-flat](https://github.com/ZhengNan-dev/eta-flat)（应用名 Eta Flat，共存包名 `io.github.mangi.eta.coexist`）。
